@@ -10,7 +10,7 @@ figure in the paper comes from. It also holds the **Microscale X-QTL Browser**,
 the paper's interactive companion site, and the code that builds it.
 
 **Browser:** https://brunig.github.io/microscale-xqtl/
-**Data:** reads at SRA <!-- BioProject PRJNA… -->; processed data at Zenodo <!-- DOI -->
+**Data:** reads at SRA, BioProject [PRJNA1540837](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1540837); processed data at Zenodo, [10.5281/zenodo.23193589](https://doi.org/10.5281/zenodo.23193589)
 **Code DOI:** <!-- Zenodo DOI minted from the GitHub release -->
 
 `RATIONALE.md` explains what is here, what was left out and why.

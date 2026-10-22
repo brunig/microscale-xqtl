@@ -1,13 +1,16 @@
 Microscale X-QTL: processed data for runs v7 and v6
 ====================================================
 
-Processed data behind "Microscale bulk segregant analysis and genetic mapping"
-(Bruni et al.): a 96-well bulk-segregant X-QTL protocol in Saccharomyces
-cerevisiae. 36 wild isolates crossed to the common parent BBQ, selected in
-glucose, acetic acid, caffeine and sodium chloride; 384 wells.
+Version 1: data underlying preprint v1 (bioRxiv 10.64898/2026.10.09.757075).
+The journal version will be deposited as a new version of this record.
 
-Code: GitHub repository and its Zenodo code record (see Related identifiers).
-Raw reads: NCBI SRA (see Related identifiers).
+Processed data behind "Microscale bulk segregant analysis" (Bruni et al.):
+a 96-well bulk-segregant X-QTL protocol in Saccharomyces cerevisiae. 36 wild
+isolates crossed to the common parent BBQ, selected in glucose, acetic acid,
+caffeine and sodium chloride; 384 wells.
+
+Code: https://github.com/brunig/microscale-xqtl
+Raw reads: NCBI SRA, BioProject PRJNA1540837.
 
 FILES
 -----
@@ -52,7 +55,8 @@ MD5SUMS.txt         Checksums of the files above.
 
 NOT HERE
 --------
-Reads (SRA). BAM files (regenerated from the reads by upstream/ in the code
+Reads (SRA). Run v7 was aligned from the lane-1 (L001) FASTQs only; the SRA
+submission contains both lanes. BAM files (regenerated from the reads by upstream/ in the code
 repository). The .qs caches in runs/*/cache (regenerated from count_files by
 the driver).
 
