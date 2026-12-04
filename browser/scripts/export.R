@@ -3,7 +3,7 @@ args <- commandArgs(trailingOnly = TRUE)
 RUN  <- if (length(args) >= 1) args[1] else "hoffmanDrop/notAF/v7"   # a run umbrella, e.g. runs/v7
 SITE <- normalizePath(if (length(args) >= 2) args[2] else "browser/docs", mustWork = FALSE)
 GFF  <- if (length(args) >= 3) args[3] else Sys.getenv("XQTL_GFF", "")
-TAG  <- if (length(args) >= 4) args[4] else "v7"   # run tag: cache file prefix and the build label
+TAG  <- if (length(args) >= 4) args[4] else "v7"   # run tag: the build label shown in the site
 setwd(RUN)
 OUT <- file.path(SITE, "data.json")
 BW <- 2000
@@ -18,7 +18,15 @@ binmean <- function(idx, v) { s <- rep(NA_real_, NB); ok <- !is.na(v); a <- tapp
 binsum <- function(idx, v) { s <- numeric(NB); a <- tapply(v, idx, sum); s[as.integer(names(a))] <- a; s }
 
 k <- read.csv("qc/results_key.csv", stringsAsFactors=FALSE)
-fit <- qs2::qs_read(paste0("cache/", TAG, "_fit_results.qs")); drg <- qs2::qs_read(paste0("cache/", TAG, "_drug_results.qs"))
+## The cache prefix is a filename convention that travels with a hardlinked
+## cache, so it need not equal TAG: a warm-started run keeps its parent's prefix.
+cache_file <- function(stem) {
+  hits <- Sys.glob(file.path("cache", paste0("*_", stem, ".qs")))
+  if (!length(hits)) stop("no cache file for '", stem, "' under ", file.path(getwd(), "cache"), call. = FALSE)
+  if (length(hits) > 1) hits <- hits[order(file.info(hits)$mtime, decreasing = TRUE)]
+  hits[1]
+}
+fit <- qs2::qs_read(cache_file("fit_results")); drg <- qs2::qs_read(cache_file("drug_results"))
 pools <- list(); tr <- list(); raw <- list()
 for (s in names(fit)) { d <- fit[[s]]; idx <- binidx(d$chrom, d$physical.position)
   af <- d[[paste0("afd_",s)]]; p1 <- d[[paste0("p1_",s)]]; p2 <- d[[paste0("p2_",s)]]
