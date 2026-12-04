@@ -54,6 +54,13 @@ candidate-gene tables come from the pipeline itself.
 
 ## Data
 
-Run of record v7: median-depth threshold 2, skew cut 0.05, peaks at LOD 5 with
-an interval extending until LOD falls by 10% of the summit's, 20 kb floor,
+Run of record **v10**: median-depth threshold 2, skew cut 0.05, peaks at LOD 5
+with an interval extending until LOD falls by 10% of the summit's, 20 kb floor,
 200 kb cap. Smoothed traces are averaged into 2 kb bins for display.
+
+v10 applies the peak rules before the downstream analyses and holds out two
+pools, Sample194 and Sample204, whose allele frequencies depart from their
+well-mates. Both are shown here, marked flagged with that reason, as every
+held-out pool is. 216 pools are analysed, 101 flagged, 67 returned no data;
+1,207 fitness and 313 condition-specific QTL outside the MAT and HO masks.
+See tools/V10_RUNBOOK.md.

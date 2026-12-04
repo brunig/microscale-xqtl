@@ -152,3 +152,40 @@ deposit is cited in the README once it has an accession.
 - The `LODfromZ` conversion in the driver uses twice the two-sided P
   (`log(4) + pnorm(-|z|)`). The Methods sentence and the code must agree before
   publication; one of them changes.
+
+## 8. V10, the journal run
+
+V10 (`pipeline/xQTL_analysis10.R`, submitted by `pipeline/run_v10.slurm`) is the
+run of record for the journal version. It is V9's analysis with the section 19
+peak rules moved **ahead** of sections 16 to 18 rather than applied to the
+finished output, so every downstream analysis — landscape, candidates, GO — sees
+the ruled peak set.
+
+Why it exists at all: the earlier journal numbers came from `build_v9r.R`, which
+assembled a peak set off-cluster from V9's output. That is a post-hoc build, not
+a run, and a paper should cite something that ran. V10 reproduces it exactly.
+Against the v9r tables, every quantity the manuscript cites is identical, and all
+twelve figure PNGs are byte-identical; the table workbooks agree to a maximum
+relative difference of 2.7e-14, which is float noise and nothing else.
+
+Two pools are named in the driver rather than left to the rule.
+`drop_pools = c('Sample194','Sample204')`: rule 3 flags Sample194 on its own,
+while Sample204 meets the far-allele-frequency clause and misses the LOD-support
+clause (0.474 against 0.50). Hard-coding it is a declared hold-out, visible in the
+driver and in the log, rather than a threshold tuned until it caught both.
+
+Section 19b stops the run if the rules were requested and did not succeed, so a
+V10 run cannot silently fall back to the unruled peaks:
+
+    } else if (RULE_PEAKS) stop('V10: 19 did not succeed...')
+
+The published driver carries no changelog. Its comments were cut to what a reader
+needs to follow the code, and the removed history is in
+`notes_DRIVER_HISTORY_v10.md`. With all comments stripped the published file and
+the copy in `runs/v10/scripts/` are identical line for line, so the deletion
+changed no behaviour.
+
+Acceptance test, and it passed: `contrasts/fit_peaks.csv` and `stress_peaks.csv`
+restricted to `databin == "main"` and outside the MAT and HO masks must give
+**1,207 fitness and 313 stress QTL**. They do.
+
