@@ -37,9 +37,18 @@ con <- list()
 for (nm in names(drg)) { e <- drg[[nm]]; d <- e$result; idx <- binidx(d$chrom, d$physical.position)
   h <- !is.na(d$LOD) & d$LOD>=5 & !is.na(d$contrast.beta); con[[e$meta$L]] <- list(ctrl=e$meta$R, se=signif(median(d$contrast.beta.se,na.rm=T),4), th=if(any(h)) signif(min(abs(d$contrast.beta[h])),4) else NULL, b=b64(qpm(binmean(idx, d$contrast.beta)))) }
 cn <- c(Glu="Glu",Ace="Ace",Caf="Caf",NaCl="NaCl")
+## A pool can be held out for a reason the per-well QC never raised: v10 moves
+## the section 19 rule-3 pools out of "main" and records why in held_out, a
+## column flag_reasons knows nothing about. Show both, or the browser says
+## "flagged" with no reason and contradicts its own README.
+flagtext <- function(r) {
+  a <- if (is.null(r$flag_reasons) || is.na(r$flag_reasons)) "" else r$flag_reasons
+  b <- if (is.null(r$held_out)     || is.na(r$held_out))     "" else r$held_out
+  paste(Filter(nzchar, c(a, b)), collapse = ";")
+}
 meta <- lapply(seq_len(nrow(k)), function(i) { r <- k[i,]; s <- r$Sample_ID
   list(id=s, plate=r$Plate, well=r$Wells, cross=r$cross, alt=r$parent_a, nominal=r$oldLabel_parent_a, cond=r$condition, bin=r$databin,
-       flags=ifelse(is.na(r$flag_reasons),"",r$flag_reasons), med=r$med_depth, mean=round(r$mean_depth_seg,1),
+       flags=flagtext(r), med=r$med_depth, mean=round(r$mean_depth_seg,1),
        reassign=ifelse(is.na(r$reassign_class),"",r$reassign_class), decision=ifelse(is.na(r$decision),"",r$decision),
        nfit=r$n_peaks_fit, nstress=r$n_peaks_stress,
        se=if (!is.null(pools[[s]])) pools[[s]]$se else NULL, th=if (!is.null(pools[[s]])) pools[[s]]$th else NULL,
@@ -48,6 +57,10 @@ MR <- read.csv("landscape/masked_regions.csv"); MR <- MR[MR$what %in% c("MAT","H
 maskit <- function(ch, st, en, pos) { m <- rep(FALSE, length(ch)); for (j in seq_len(nrow(MR))) { lo <- MR$lo[j]; hi <- MR$hi[j]
   ov <- pmax(0, pmin(en,hi) - pmax(st,lo)); m <- m | (ch==MR$chrom[j] & ((pos>=lo & pos<=hi) | ov > 0.5*(hi-lo))) }; m }
 fp <- read.csv("contrasts/fit_peaks.csv"); sp <- read.csv("contrasts/stress_peaks.csv")
+## v9 renamed stress_peaks' L/R to pool_L/pool_R (the data.table column-masking
+## fix). Read either, so one script serves v7 and v10.
+if (!"L" %in% names(sp) && "pool_L" %in% names(sp))
+  names(sp)[match(c("pool_L", "pool_R"), names(sp))] <- c("L", "R")
 fpo <- data.frame(s=fp$sample, c=fp$seqnames, a=fp$start, e=fp$end, p=fp$peak.pos, b=round(fp$peak.beta,4), m=as.integer(maskit(fp$seqnames,fp$start,fp$end,fp$peak.pos)))
 spo <- data.frame(s=sp$L, c=sp$seqnames, a=sp$start, e=sp$end, p=sp$peak.pos, b=round(sp$peak.beta,4), m=as.integer(maskit(sp$seqnames,sp$start,sp$end,sp$peak.pos)))
 cat("fit main peaks after mask:", sum(fp$databin=="main" & fpo$m==0), "\n")
